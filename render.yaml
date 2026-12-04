@@ -1,0 +1,24 @@
+# Render Blueprint: one free web service (Docker) + one free Key Value (Redis-compatible) instance.
+# PostgreSQL comes from Neon's free tier; paste its connection string as DATABASE_URL when prompted.
+services:
+  - type: web
+    name: turf-management-system
+    runtime: docker
+    plan: free
+    region: ohio
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: turf-redis
+          property: connectionString
+
+  - type: keyvalue
+    name: turf-redis
+    plan: free
+    region: ohio
+    maxmemoryPolicy: noeviction
+    ipAllowList: []
