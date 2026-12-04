@@ -377,3 +377,41 @@ body {
 ::-webkit-scrollbar-thumb:hover {
     background: #20c997;
 } 
+/* Hourly slot grid */
+.slot-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+    gap: 8px;
+}
+
+.slot, .slot-legend {
+    border: 1px solid transparent;
+    border-radius: 8px;
+}
+
+.slot {
+    padding: 8px 0;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.slot:not(:disabled):hover { transform: translateY(-2px); }
+.slot.free, .slot-legend.free { background: #d1e7dd; color: #0f5132; border-color: #a3cfbb; }
+.slot.chosen, .slot-legend.chosen { background: var(--primary-color); color: #fff; }
+.slot.booked, .slot-legend.booked { background: #f8d7da; color: #842029; text-decoration: line-through; }
+.slot.past { background: #e9ecef; color: #adb5bd; }
+
+.slot-legend {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    vertical-align: middle;
+}
+
+.turf-card.selected { outline: 3px solid var(--primary-color); }
+
+.status-placed {
+    background-color: #cfe2ff;
+    color: #084298;
+}

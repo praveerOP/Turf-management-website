@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Turf Management System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+    <link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-success">
+    <div class="container">
+        <a class="navbar-brand" href="#home" data-section="home"><i class="fas fa-futbol me-2"></i>Turf Management System</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item"><a class="nav-link active" href="#home" data-section="home">Home</a></li>
+                <li class="nav-item"><a class="nav-link" href="#booking" data-section="booking">Book Turf</a></li>
+                <li class="nav-item"><a class="nav-link" href="#shop" data-section="shop">Equipment Shop</a></li>
+                <li class="nav-item"><a class="nav-link" href="#mine" data-section="mine">My Bookings &amp; Orders</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<main class="container mt-4 mb-5">
+    <!-- Home -->
+    <section id="home" class="section">
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <h1 class="display-5 text-success">Book a turf in seconds</h1>
+                <p class="lead">Live hour-by-hour availability, instant confirmation and an equipment shop for game day.
+                    Two people can never get the same slot.</p>
+                <div class="row g-3 mt-2">
+                    <div class="col-md-6">
+                        <div class="card h-100"><div class="card-body text-center">
+                            <i class="fas fa-calendar-check fa-3x text-success mb-3"></i>
+                            <h5 class="card-title">Book Turf</h5>
+                            <p class="card-text">Football, cricket, tennis and basketball, 06:00–23:00.</p>
+                            <a class="btn btn-success" href="#booking" data-section="booking">Book now</a>
+                        </div></div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card h-100"><div class="card-body text-center">
+                            <i class="fas fa-shopping-cart fa-3x text-primary mb-3"></i>
+                            <h5 class="card-title">Equipment Shop</h5>
+                            <p class="card-text">Balls, bats, rackets and drinks, collected at the venue.</p>
+                            <a class="btn btn-primary" href="#shop" data-section="shop">Shop now</a>
+                        </div></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0"><i class="fas fa-bolt me-2"></i>Live activity</h5>
+                        <span id="ws-status" class="badge bg-secondary">connecting…</span>
+                    </div>
+                    <div class="card-body" id="realtime-updates">
+                        <p class="text-muted mb-0">Bookings and cancellations appear here as they happen. Open this page
+                            in two tabs and book in one to see it.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Booking -->
+    <section id="booking" class="section" hidden>
+        <h2 class="mb-4"><i class="fas fa-calendar-plus me-2"></i>Book your turf</h2>
+        <div class="row g-3 mb-4" id="turfs-container"></div>
+
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0" id="slots-title">Pick a turf</h5>
+                        <input type="date" id="booking-date" class="form-control form-control-sm w-auto" aria-label="Date">
+                    </div>
+                    <div class="card-body">
+                        <div id="slots" class="slot-grid"><p class="text-muted mb-0">Select a turf above to see its slots.</p></div>
+                        <div class="small text-muted mt-3">
+                            <span class="slot-legend free"></span> free
+                            <span class="slot-legend booked ms-3"></span> booked
+                            <span class="slot-legend chosen ms-3"></span> your selection
+                            · Updates live when someone else books.
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="card">
+                    <div class="card-header"><h5 class="mb-0">Your details</h5></div>
+                    <div class="card-body">
+                        <form id="booking-form" novalidate>
+                            <div class="mb-3">
+                                <label for="customerName" class="form-label">Full name</label>
+                                <input type="text" class="form-control" id="customerName" maxlength="100" required>
+                                <div class="invalid-feedback" data-field="customerName"></div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="customerEmail" class="form-label">Email</label>
+                                <input type="email" class="form-control" id="customerEmail" required>
+                                <div class="invalid-feedback" data-field="customerEmail"></div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="customerPhone" class="form-label">Phone</label>
+                                <input type="tel" class="form-control" id="customerPhone" placeholder="+1 555 123 4567" required>
+                                <div class="invalid-feedback" data-field="customerPhone"></div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="hours" class="form-label">Duration</label>
+                                <select class="form-select" id="hours"></select>
+                            </div>
+                            <div id="booking-summary" class="alert alert-light border mb-3">Choose a turf, a date and a start time.</div>
+                            <button type="submit" class="btn btn-success w-100" id="book-btn" disabled>
+                                <i class="fas fa-check me-2"></i>Confirm booking
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Shop -->
+    <section id="shop" class="section" hidden>
+        <h2 class="mb-4"><i class="fas fa-shopping-bag me-2"></i>Equipment shop</h2>
+        <div class="btn-group mb-4 flex-wrap" role="group" id="category-filter">
+            <button type="button" class="btn btn-outline-primary active" data-category="ALL">All</button>
+            <button type="button" class="btn btn-outline-primary" data-category="SPORTING_EQUIPMENT">Sports equipment</button>
+            <button type="button" class="btn btn-outline-primary" data-category="DRINKS">Drinks</button>
+            <button type="button" class="btn btn-outline-primary" data-category="ACCESSORIES">Accessories</button>
+        </div>
+        <div class="row g-4">
+            <div class="col-lg-8"><div class="row g-3" id="equipment-container"></div></div>
+            <div class="col-lg-4">
+                <div class="card">
+                    <div class="card-header"><h5 class="mb-0"><i class="fas fa-shopping-cart me-2"></i>Cart</h5></div>
+                    <div class="card-body">
+                        <div id="cart-items"><p class="text-muted">Your cart is empty</p></div>
+                        <hr>
+                        <div class="d-flex justify-content-between"><span>Subtotal</span><span id="cart-subtotal">$0.00</span></div>
+                        <div class="d-flex justify-content-between text-muted"><span>Tax (10%)</span><span id="cart-tax">$0.00</span></div>
+                        <div class="d-flex justify-content-between fw-bold"><span>Total</span><span id="cart-total">$0.00</span></div>
+                        <button class="btn btn-primary w-100 mt-3" id="checkout-btn" disabled>
+                            <i class="fas fa-credit-card me-2"></i>Checkout
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- My bookings & orders -->
+    <section id="mine" class="section" hidden>
+        <h2 class="mb-4"><i class="fas fa-list me-2"></i>My bookings &amp; orders</h2>
+        <form id="lookup-form" class="row g-2 mb-4" novalidate>
+            <div class="col-sm-8 col-md-6">
+                <input type="email" class="form-control" id="lookup-email" placeholder="The email you booked with" required>
+            </div>
+            <div class="col-auto"><button class="btn btn-success" type="submit">Find</button></div>
+        </form>
+        <div class="row g-4">
+            <div class="col-lg-6"><h4>Bookings</h4><div id="bookings-container" class="text-muted">Enter your email above.</div></div>
+            <div class="col-lg-6"><h4>Orders</h4><div id="orders-container" class="text-muted">Enter your email above.</div></div>
+        </div>
+    </section>
+</main>
+
+<footer class="text-center text-muted small pb-4">
+    Spring Boot · PostgreSQL · Redis · WebSocket —
+    <a href="https://github.com/praveerOP/Turf-management-website" class="text-success">source on GitHub</a>
+</footer>
+
+<!-- Checkout modal -->
+<div class="modal fade" id="checkoutModal" tabindex="-1" aria-labelledby="checkoutTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="checkoutTitle">Checkout</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="checkout-form" novalidate>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="orderName" class="form-label">Full name</label>
+                            <input type="text" class="form-control" id="orderName" maxlength="100" required>
+                            <div class="invalid-feedback" data-field="customerName"></div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="orderEmail" class="form-label">Email</label>
+                            <input type="email" class="form-control" id="orderEmail" required>
+                            <div class="invalid-feedback" data-field="customerEmail"></div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="orderPhone" class="form-label">Phone</label>
+                            <input type="tel" class="form-control" id="orderPhone" required>
+                            <div class="invalid-feedback" data-field="customerPhone"></div>
+                        </div>
+                    </div>
+                    <div id="order-summary"></div>
+                    <p class="small text-muted mb-0">Pay and collect at the venue front desk. The final bill is computed by the server.</p>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="place-order-btn">Place order</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Toasts -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3" id="toasts"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sockjs-client@1.6.1/dist/sockjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@stomp/stompjs@7.0.0/bundles/stomp.umd.min.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
