@@ -10,6 +10,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Proxy;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -66,22 +68,33 @@ class BookingConcurrencyIT extends IntegrationTest {
     }
 
     @Test
-    void withoutTheRedisLock_theDatabaseConstraintStillPreventsDoubleBooking() throws Exception {
+    void withoutTheLockOrTheOverlapCheck_theDatabaseConstraintAloneStopsDoubleBooking() throws Exception {
         RedisLockService noLock = new RedisLockService(redis, props) {
             @Override
             public <T> T withLock(String key, Supplier<T> action) {
                 return action.get(); // simulates Redis down / lock lease expired
             }
         };
-        BookingService unlocked = new BookingService(bookings, turfService, noLock, tx, events, props, clock);
+        // Worst-case race: every request's application-level overlap check sees "free".
+        BookingRepository blindRepo = (BookingRepository) Proxy.newProxyInstance(
+                BookingRepository.class.getClassLoader(), new Class<?>[]{BookingRepository.class},
+                (proxy, method, args) -> {
+                    if (method.getName().equals("existsOverlapping")) {
+                        return false;
+                    }
+                    try {
+                        return method.invoke(bookings, args);
+                    } catch (InvocationTargetException e) {
+                        throw e.getCause();
+                    }
+                });
+        BookingService unprotected = new BookingService(blindRepo, turfService, noLock, tx, events, props, clock);
 
-        Outcome outcome = race(unlocked, i -> request(18, 2, i));
+        Outcome outcome = race(unprotected, i -> request(18, 2, i));
 
         assertThat(outcome.successes).isEqualTo(1);
         assertThat(outcome.conflicts).isEqualTo(THREADS - 1);
-        // Without the lock, several requests pass the application-level overlap check at the same
-        // time; only the exclusion constraint stops them.
-        assertThat(outcome.caughtByConstraint).isPositive();
+        assertThat(outcome.caughtByConstraint).isEqualTo(THREADS - 1); // every loser stopped by PostgreSQL
         assertThat(outcome.other).isEmpty();
         assertThat(confirmedRows()).isEqualTo(1);
     }

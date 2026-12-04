@@ -84,8 +84,9 @@ src/main/resources/
 
 The lock keeps contention cheap and the answers clean. The constraint is what guarantees correctness. Both are
 tested in [`BookingConcurrencyIT`](src/test/java/com/turfmanagement/booking/BookingConcurrencyIT.java): 24 threads
-race for the same slot, with and without the Redis lock, and exactly one wins every time. With the lock, no
-request ever reaches the constraint. Without it, the constraint catches the ones that slip through.
+race for the same slot and exactly one wins. With the lock, every loser is turned away by the cheap overlap check
+and none reaches the constraint. A second run removes both the lock *and* the overlap check, which is the
+worst-case race, and the exclusion constraint alone still lets exactly one booking through.
 
 **Shop stock** uses a different technique on purpose: a single conditional statement,
 `UPDATE equipment SET stock = stock - :qty WHERE id = :id AND stock >= :qty`. The row lock taken by `UPDATE`
