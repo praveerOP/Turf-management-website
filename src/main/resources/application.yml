@@ -1,0 +1,69 @@
+server:
+  port: ${PORT:8080}
+  shutdown: graceful
+  forward-headers-strategy: framework
+
+spring:
+  application:
+    name: turf-management-system
+  threads:
+    virtual:
+      enabled: true
+
+  # Local defaults match docker-compose.yml. In production set DATABASE_URL
+  # (postgres://user:pass@host/db?sslmode=require); DatabaseUrlEnvironmentPostProcessor converts it.
+  datasource:
+    url: jdbc:postgresql://localhost:5432/turf
+    username: turf
+    password: turf
+    hikari:
+      maximum-pool-size: 5
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  flyway:
+    enabled: true
+
+  data:
+    redis:
+      url: ${REDIS_URL:redis://localhost:6379}
+      timeout: 2s
+  cache:
+    type: redis
+
+  mvc:
+    problemdetails:
+      enabled: true
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+
+app:
+  # The venue's local time zone: "today", "past slot" and opening hours are evaluated here.
+  zone: ${APP_ZONE:America/New_York}
+  booking:
+    open-hour: 6
+    close-hour: 23
+    max-hours: 4
+    days-ahead: 30
+  lock:
+    ttl: 10s
+    max-wait: 3s
+  cache-ttl: 10m
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+logging:
+  level:
+    com.turfmanagement: INFO
