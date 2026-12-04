@@ -7,7 +7,7 @@
 A sports-venue booking platform: customers pick a turf, see **live hour-by-hour availability**, book a slot and
 buy equipment, and the server computes every bill. Built with Spring Boot, PostgreSQL and Redis.
 
-**Live demo:** _LIVE_URL_ (free tier: the first request after ~15 idle minutes takes about a minute while the
+**Live demo:** https://turf-management-system-50qe.onrender.com (free tier: the first request after ~15 idle minutes takes about a minute while the
 container wakes up)
 
 | Booking with live slot grid | Equipment shop | Bookings & orders |
